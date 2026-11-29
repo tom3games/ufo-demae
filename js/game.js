@@ -135,6 +135,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t]')) { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v }
   $('howList').innerHTML = t('howItems').map((s, i) => `<li data-n="0${i + 1}"><span>${s}</span></li>`).join('')
   $('howKeys').textContent = touchMode ? '' : t('keysPc')
+  $('btnPost').setAttribute('aria-label', t('post')); $('btnTitle').setAttribute('aria-label', t('toTitle'))
   $('btnMute').textContent = Snd.muted ? t('muteOff') : t('muteOn')
 }
 
@@ -623,7 +624,6 @@ function showResult() {
   if (window.TM) TM.end(s.score, end === 'clear')
 }
 $('btnPost').addEventListener('click', () => { if (window.TM) TM.share('x') })
-$('btnSave').onclick = () => { if (window.TM) TM.share('save'); $('slip').toBlob(b => { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'ruin-intercept-report.png'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000) }) }
 $('btnStart').onclick = () => startRaid()
 $('btnAgain').onclick = () => startRaid()
 $('btnTitle').onclick = () => toTitle()

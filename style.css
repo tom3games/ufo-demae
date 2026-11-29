@@ -157,6 +157,13 @@ html[lang=en] .logo span{font-size:min(12vw,58px);letter-spacing:.04em}
 .slip-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;width:100%}
 #slip{max-width:100%;max-height:100%;width:auto;height:100%;aspect-ratio:1080/1350;object-fit:contain}
 .result-actions{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:center;color:#fff}
+.result-actions .row{display:flex;gap:10px;align-items:center;justify-content:center}
+.result-actions .cta.small{height:52px;padding:0 22px;box-sizing:border-box;display:flex;align-items:center;justify-content:center}
+.xbtn{display:flex;align-items:center;justify-content:center;flex:none;width:52px;height:52px;background:linear-gradient(180deg,#2c2430,#000);clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);transition:transform .08s}
+.xbtn:active{transform:translateY(2px)}
+.xbtn svg{width:24px;height:24px;fill:#fff}
+.homeIcon{position:fixed;top:max(6px,env(safe-area-inset-top));left:max(8px,env(safe-area-inset-left));z-index:20;width:40px;height:40px;background:rgba(14,10,16,.6);border:1px solid var(--edge);border-left:3px solid var(--fire2);display:flex;align-items:center;justify-content:center;color:#fff}
+.homeIcon svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .master,.sheet li,.say,.intro{word-break:keep-all;overflow-wrap:anywhere}
 /* 追ってくる追跡機の方角（画面の縁） */
 .chase{position:absolute;left:0;top:0;width:44px;height:44px;display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 0 6px rgba(255,80,30,.9))}
