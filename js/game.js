@@ -135,7 +135,7 @@ function applyLang() {
   for (const el of document.querySelectorAll('[data-t]')) { const v = t(el.dataset.t); if (typeof v === 'string') el.textContent = v }
   $('howList').innerHTML = t('howItems').map((s, i) => `<li data-n="0${i + 1}"><span>${s}</span></li>`).join('')
   $('howKeys').textContent = touchMode ? '' : t('keysPc')
-  $('btnPost').setAttribute('aria-label', t('post')); $('btnTitle').setAttribute('aria-label', t('toTitle'))
+  $('btnPost').setAttribute('aria-label', t('post')); 
   $('btnMute').textContent = Snd.muted ? t('muteOff') : t('muteOn')
 }
 
@@ -626,7 +626,6 @@ function showResult() {
 $('btnPost').addEventListener('click', () => { if (window.TM) TM.share('x') })
 $('btnStart').onclick = () => startRaid()
 $('btnAgain').onclick = () => startRaid()
-$('btnTitle').onclick = () => toTitle()
 $('btnHow').onclick = () => { Snd.init(); show('how') }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => show('title')
 $('btnLang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('ufo.lang', lang); applyLang() }
