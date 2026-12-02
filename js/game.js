@@ -126,8 +126,60 @@ const T = {
     postText: (s, r, end) => `I scored ${s.toLocaleString()} in RUIN INTERCEPT (rank ${r}${end === 'clear' ? ', mothership down' : ''})`
   }
 }
-let lang = store.get('ufo.lang') || ((navigator.language || 'ja').startsWith('ja') ? 'ja' : 'en')
-const t = k => T[lang][k]
+
+// 韓国語（2026-12-02）。足りない鍵は t() が英語に落とす
+T.ko = {
+  series: '침공 3일째', logo: '폐도 요격', logoSub: 'UFO를 떨어뜨려라', intro: '도시에 남은 것은 와이어 한 줄과 당신뿐',
+  start: '출격', how: '작전 지시', lang: '한국', more: '다른 게임', muteOn: '소리 켬', muteOff: '소리 끔', loading: '통신 연결 중',
+  howTitle: '작전 지시서', ok: '알겠다',
+  howItems: [
+    '빌딩이나 철탑에 와이어를 걸어서 흔든다. 속도 8 이상이면 <b>돌격</b>(오른쪽 아래 큰 버튼・가까운 UFO를 터치)',
+    '돌격은 <b>반드시 맞는다</b>. 위력은 속도. 떨어지면서 하는 <b>급강하</b>는 1.4배',
+    '실드는 <b>금</b>이 가면 절반. 발사 직후의 붉은 보라색 부분은 <b>2배</b>',
+    '<b>추적기</b>는 빌딩 틈을 지나가다 충돌한다. 광선은 <b>빌딩 그늘</b>에는 닿지 않는다'
+  ],
+  hintHook: '<small>관제</small>빌딩에 걸어서 흔들어라. 조준이 하늘색이 되면 큰 버튼으로 돌격', hintHookPc: '<small>관제</small>빌딩을 클릭해서 흔들어라(E로 앞 빌딩). 조준이 하늘색이면 F나 UFO를 클릭해 돌격',
+  needSwing: '먼저 빌딩에서 흔들기', needSpeed: '속도가 부족하다', noLine: '건물 그늘', dashL: '돌격', speedL: '속도',
+  hintShield: '<small>관제</small>실드다. 발사 직후에 열린다. 빠르게 맞히면 뚫린다', hintHunt: '<small>관제</small>추적기다. 멈추지 마라. 빌딩 틈을 빠져나가서 들이받게 해라', hintZap: '<small>관제</small>계속 걸어두지 마라. 끊긴다',
+  hintBeam: '<small>관제</small>발밑의 원에서 벗어나라. 위에서 태운다', hintLock: '<small>관제</small>추적탄이다. 급하게 꺾거나 빌딩 그늘로', hintLaser: '<small>관제</small>붉은 보라색 선 위에서 옆으로 피해라', hintChain: '<small>관제</small>착지하지 마라. 계속 맞히면 배율이 오른다',
+  keysPc: 'PC: WASD・방향키로 이동　클릭으로 와이어(UFO면 걸기)　E는 앞의 UFO로 자동　Space 점프　드래그로 둘러보기',
+  credit: '소리: Kenney, rubberduck, artisticdude, bretbernhoft, aquinn, Effebit 외(CC0・Public domain). 자세한 내용은 CREDITS.md',
+  waveL: n => `제${n}파 / 4`, bossW: '모함', podsL: n => `포대 ${n}`, coreL: '핵 노출', ufoLeft: n => `적 ${n}기`, chainL: n => `${n}연쇄`,
+  tooFar: '닿지 않아', packCap: '배터리', jump: '점프', lockOn: '락온', pause: '중단', paused: '작전 중단', resume: '재개', quit: '철수한다(그만두기)',
+  bossName: '모함', bossLeft: s => `주포까지 ${s}초`,
+  waveS: n => n === 1 ? '적 접근' : n === 4 ? '최종 파' : '다음 적', waveB: n => `제${n}파`,
+  bossS: '상공에 거대한 반응', bossB: '모함', clearS: '모함 격추', clearB: '작전 완료', burnS: '주포', burnB: '발사',
+  extra: '<small>관제</small>증원 확인. 아직 온다',
+  radio: ['<small>관제</small>광선은 빌딩 그늘에는 닿지 않는다', '<small>관제</small>높은 곳에서 떨어지면서 돌격해라. 묵직하다', '<small>관제</small>발사 직후를 노려라. 실드가 열려 있다', '<small>관제</small>빠르게 흔든 다음 돌격해라. 한 방에 떨어진다', '<small>관제</small>돌격한 뒤에는 바로 다음 빌딩에 걸어라', '<small>관제</small>착지하지 마라. 연쇄가 끊긴다', '<small>관제</small>추적탄은 빌딩에 맞혀서 없애라', '<small>관제</small>붉은 보라색 선은 옆으로 피해라', '<small>관제</small>소형은 도망친다. 먼저 떨어뜨려라', '<small>관제</small>…여기는 관제. 아직 살아 있나', '<small>관제</small>북쪽 고지는 무사하다. 버텨라', '<small>관제</small>드론은 날아가는 채로 맞혀라'],
+  ram: n => n >= 3 ? '회심' : n === 2 ? '직격' : '명중', boing: '<small>관제</small>너무 느리다. 더 빠르게 맞혀라',
+  down: { saucer: '격추', big: '포함 격추', scout: '소형 격추', pod: '포대 파괴', core: '핵 파괴' },
+  hurt: { beam: '타버렸다', laser: '베였다', drone: '드론에 피격', missile: '추적탄에 피격', hunter: '추적기에 충돌' },
+  hunters: '<small>관제</small>모함에서 추적기가 나왔다. 끼이지 마라',
+  crack: '금', open: '관통 x2', counter: '맞받아치기', dive: '급강하', shaken: '따돌렸다', hunterCrash: '충돌', cover: '빌딩이 방패', lunge: '돌진해 온다',
+  mBait: '유인 명중', mWall: '빌딩으로 따돌렸다', near: '아슬아슬', multUp: m => `배율 x${m}`, droneKill: '드론 파괴', chainEnd: n => `${n}연쇄`,
+  scouts: '<small>관제</small>소형이 있다. 도망이 빠르다', big: '<small>관제</small>포함이다. 추적탄을 조심해라',
+  boss: '<small>관제</small>모함이다. 움직임을 쫓아 가장자리 포대부터 떨어뜨려라', coreOpen: '<small>관제</small>핵이 나왔다. 거기가 약점이다', bossDown: '<small>관제</small>모함이 떨어진다…!', mainCannon: '<small>관제</small>주포가 온다… 도시가…',
+  taken: '<small>관제</small>응답하라… 응답…', lowHp: '<small>관제</small>배터리가 얼마 안 남았다',
+  fix: '<small>관제</small>예비 배터리를 떨어뜨렸다. 1개 회복', clearLine: (n, s) => `<small>관제</small>제${n}파 소탕(${s}초)`, perfect: '무피해',
+  again: '재출격', save: '이미지 저장', post: 'X에 포스트', toTitle: '타이틀',
+  report: {
+    unit: '제7 요격반', title: '작전 보고서', callsign: '요격원', dayLabel: '침공 3일째',
+    sub: { clear: '모함 격추　작전 성공', taken: '요격원 소식 불명', burned: '주포 발사　도시는 불탔다', quit: '도중에 철수' },
+    st: ['격추', '최고 배율', '최대 연쇄', '아슬아슬', '피격', '도달'], reached: w => w > 4 ? '모함' : `제${w}파`,
+    scoreLabel: '전과', caption: '최고의 일격', rankLabel: '평가', commander: '관제',
+    rankName: ['폐도의 영웅', '격추왕', '요격원', '신병', '훈련생'],
+    comments: {
+      clear: '모함이 떨어졌다. 북쪽 고지에서 환호성이 들린다. 잘했다', taken: '마지막 통신은 도중에 끊겼다. 네 배터리는 회수했다', burned: '주포는 막지 못했다. 하지만 네 전과는 남는다',
+      few: '하늘만 쳐다본다고 떨어지지 않는다. 맞히러 가라', chain: '착지하지 않고 계속 떨어뜨렸다. 훌륭했다', ok: '나쁘지 않다. 다음에는 모함까지 가라', quit: '철수도 판단이다. 다음엔 끝까지'
+    }
+  },
+  postText: (s, r, end) => `폐도 요격에서 ${s.toLocaleString()}점(평가 ${r}${end === 'clear' ? '・모함 격추' : ''})`
+}
+const navL = (navigator.language || 'ja').slice(0, 2)
+const qLang = (new URLSearchParams(location.search).get('lang') || '').slice(0, 2)
+let lang = ['ja', 'en', 'ko'].includes(qLang) ? qLang : store.get('ufo.lang') || (navL === 'ja' ? 'ja' : navL === 'ko' ? 'ko' : 'en')
+if (!T[lang]) lang = 'ja'
+const t = k => (T[lang][k] ?? T.en[k])
 const touchMode = typeof matchMedia === 'function' && matchMedia('(pointer: coarse)').matches
 document.body.classList.toggle('is-touch', touchMode)
 function applyLang() {
@@ -137,6 +189,10 @@ function applyLang() {
   $('howKeys').textContent = touchMode ? '' : t('keysPc')
   $('btnPost').setAttribute('aria-label', t('post')); 
   $('btnMute').textContent = Snd.muted ? t('muteOff') : t('muteOn')
+  $('btnHow').setAttribute('aria-label', ({ ja: '作戦指示', en: 'Briefing', ko: '작전 지시' })[lang])
+  $('btnLang').innerHTML = langBtnHtml(); document.querySelectorAll('#langMenu [data-l]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.l === lang)))
+  if (lang === 'ko' && document.fonts) document.fonts.load('700 20px "Gothic A1"', '가').catch(() => {})
+  if ($('lnkPriv')) $('lnkPriv').textContent = lang === 'ko' ? '개인정보 처리방침 / Privacy' : 'プライバシー / Privacy'
 }
 
 // ---------------------------------------------------------------- 音（録音素材だけ）
@@ -392,7 +448,7 @@ function startRaid(seed = Math.floor(Math.random() * 1e6)) {
   cam.hd = Math.PI / 2; cam.pitch = 0.12; cam.userT = -1e9
   show(null); $('touch').classList.toggle('hidden', !touchMode)
   Snd.loop('amb', 'snd/wind_loop.wav', 0.1); Snd.loop('wind', 'snd/wind_loop.wav', 0.0001); Snd.loop('hum', 'snd/loop_machine_03.mp3', 0.0001); Snd.loop('mother', null)
-  radio(`<small>${lang === 'ja' ? '管制' : 'HQ'}</small>${t('intro')}`, 2.8)
+  radio(`<small>${({ ja: '管制', en: 'HQ', ko: '관제' })[lang]}</small>${t('intro')}`, 2.8)
   sfx('woo', { vol: 0.5, rate: 0.8 })
   radioT = 14; sirenT = 6
 }
@@ -611,7 +667,7 @@ function showResult() {
     photo, caption: L.caption,
     stats: [[L.st[0], String(s.downed), false], [L.st[1], 'x' + s.bestMult, s.bestMult >= 3], [L.st[2], String(s.bestChain), s.bestChain >= 10], [L.st[3], String(s.near), false], [L.st[4], String(s.hurt), false], [L.st[5], L.reached(s.wave), end === 'clear']],
     waves: s.waveTimes, scoreLabel: L.scoreLabel, score: s.score.toLocaleString(), rankLabel: L.rankLabel, rank: 'SABCD'[rank], rankName: L.rankName[rank],
-    commander: L.commander, comment, footer: 'tom3games.github.io/ufo-demae', ja
+    commander: L.commander, comment, footer: 'tom3games.github.io/ufo-demae', ja, lang
   }
   drawReport($('slip'), d)
   sfx('radio', { vol: 0.5 }); if (end === 'clear') sfx('ufoDown', { vol: 0.6, rate: 0.7, delay: 0.3 })
@@ -628,7 +684,26 @@ $('btnStart').onclick = () => startRaid()
 $('btnAgain').onclick = () => startRaid()
 $('btnHow').onclick = () => { Snd.init(); show('how') }
 for (const b of document.querySelectorAll('[data-close]')) b.onclick = () => show('title')
-$('btnLang').onclick = () => { lang = lang === 'ja' ? 'en' : 'ja'; store.set('ufo.lang', lang); applyLang() }
+// 言語: ボタンを押すと 日本語/English/한국어 の一覧が開いて選ぶ。外を押すと閉じ、その1回は下に通さない（2026-12-02）
+const LANG_CODE = { ja: 'JA', en: 'EN', ko: '한국' }
+function langBtnHtml() { return '<svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px;margin-right:4px;vertical-align:-2px;fill:none;stroke:currentColor;stroke-width:2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3.2 3 14.8 0 18M12 3c-3 3.2-3 14.8 0 18"/></svg>' + LANG_CODE[lang] + '<i style="display:inline-block;margin-left:5px;vertical-align:2px;border:4px solid transparent;border-top:5px solid currentColor;border-bottom:0;opacity:.8"></i>' }
+const langMenuEl = (() => {
+  const st = document.createElement('style'); st.textContent = '#langMenu{position:fixed;z-index:9999;display:flex;flex-direction:column;min-width:132px;background:rgba(24,22,28,.96);border:1px solid rgba(255,255,255,.35);border-radius:6px;box-shadow:0 8px 24px rgba(0,0,0,.5);overflow:hidden}#langMenu[hidden]{display:none}#langMenu button{height:44px;padding:0 16px;text-align:left;font-weight:700;font-size:15px;color:#fff;background:none;border:0;font-family:"Gothic A1","Apple SD Gothic Neo","Zen Kaku Gothic New","Hiragino Sans",sans-serif;cursor:pointer}#langMenu button+button{border-top:1px solid rgba(255,255,255,.15)}#langMenu button[aria-checked="true"]{background:rgba(255,255,255,.16)}#langMenu button[aria-checked="true"]::before{content:"";display:inline-block;width:6px;height:6px;margin:0 10px 2px -6px;border-radius:50%;background:#fff}'
+  document.head.appendChild(st)
+  const m = document.createElement('div'); m.id = 'langMenu'; m.hidden = true; m.setAttribute('role', 'menu')
+  m.innerHTML = '<button role="menuitemradio" data-l="ja">日本語</button><button role="menuitemradio" data-l="en">English</button><button role="menuitemradio" data-l="ko">한국어</button>'
+  document.body.appendChild(m); return m
+})()
+function langMenu(open) {
+  const b = $('btnLang')
+  if (open) { langMenuEl.hidden = false; const r = b.getBoundingClientRect(), h = langMenuEl.offsetHeight, w = langMenuEl.offsetWidth; langMenuEl.style.left = Math.max(6, Math.min(innerWidth - w - 6, r.right - w)) + 'px'; langMenuEl.style.top = (r.bottom + 4 + h > innerHeight ? Math.max(6, r.top - 4 - h) : r.bottom + 4) + 'px' } else langMenuEl.hidden = true
+  b.setAttribute('aria-expanded', String(open))
+}
+$('btnLang').setAttribute('aria-haspopup', 'true'); $('btnLang').setAttribute('aria-label', 'Language')
+$('btnLang').onclick = e => { e.stopPropagation(); langMenu(langMenuEl.hidden) }
+langMenuEl.querySelectorAll('[data-l]').forEach(b => b.addEventListener('click', e => { e.stopPropagation(); lang = b.dataset.l; store.set('ufo.lang', lang); langMenu(false); applyLang() }))
+document.addEventListener('click', e => { if (langMenuEl.hidden || e.target.closest('#langMenu,#bLang')) return; langMenu(false); e.preventDefault(); e.stopPropagation() }, true)
+
 $('btnMute').onclick = () => { Snd.init(); Snd.setMute(!Snd.muted); store.set('ufo.mute', Snd.muted ? '1' : '0'); applyLang() }
 $('btnPause').onclick = () => setPause(true)
 $('btnResume').onclick = () => setPause(false)
@@ -834,6 +909,7 @@ function render(dt) {
 
 // ---------------------------------------------------------------- 検証用の窓口
 window.ufo = {
+  T,
   get mode() { return mode }, log, get hitStop() { return hitStop }, get flashA() { return flashA }, get fovKick() { return fovKick }, get me() { return me }, get R() { return R }, RUN, U, world, camera, touchMode, cam, renderer, fx, scene, ruin,
   start: seed => startRaid(seed), toTitle, showResult, setLang: l => { lang = l; applyLang() }, get lang() { return lang }, multOf, WAVES, BOSS,
   // 画面の座標（検証で本物の指・マウスで押すため）

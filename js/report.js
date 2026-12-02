@@ -1,6 +1,6 @@
 // 結果の紙: 第7迎撃班の作戦報告書。焼けた紙に写真・数字・評価の判。1枚の画像にして保存・SNS に貼れる
 const W = 1080, H = 1350
-const HEAD = '"M PLUS 1p", "Hiragino Sans", sans-serif', SANS = '"BIZ UDPGothic", "Hiragino Sans", sans-serif', MONO = '"Share Tech Mono", ui-monospace, monospace'
+const HEAD = '"M PLUS 1p", "Gothic A1", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif', SANS = '"BIZ UDPGothic", "Gothic A1", "Hiragino Sans", "Apple SD Gothic Neo", sans-serif', MONO = '"Share Tech Mono", ui-monospace, monospace'
 
 export function drawReport(cv, d) {
   cv.width = W; cv.height = H
@@ -55,7 +55,7 @@ export function drawReport(cv, d) {
   // 波ごとの秒数（小さな棒）
   y = Math.max(y, d.photo ? PY + PHh + 80 : 0) + 12
   if (d.waves && d.waves.length) {
-    x.fillStyle = mute; x.font = `700 24px ${SANS}`; x.fillText(d.ja ? '波ごとの排除時間' : 'Time per wave', sx, y); y += 16
+    x.fillStyle = mute; x.font = `700 24px ${SANS}`; x.fillText(d.ja ? '波ごとの排除時間' : d.lang === 'ko' ? '웨이브별 소탕 시간' : 'Time per wave', sx, y); y += 16
     const bw = (PW - 80) / 4
     d.waves.forEach((s, i) => {
       const h = Math.min(70, s * 1.4)

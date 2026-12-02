@@ -20,7 +20,7 @@ async function t(name, fn) {
   if (process.env.LIVE) console.log(results[results.length - 1])
 }
 const expect = (c, msg) => { if (!c) throw new Error(typeof msg === 'string' ? msg : JSON.stringify(msg)) }
-async function open(browser, opts = {}) {
+async function open(browser, opts = {}, q = '') {
   const ctx = await browser.newContext({ locale: 'ja-JP', viewport: { width: 390, height: 844 }, ...opts })
   await muteContext(ctx)
   if (process.env.VNAV) ctx.setDefaultNavigationTimeout(+process.env.VNAV)   // 他の検証で重い時だけ読み込みを長く待つ
@@ -29,7 +29,7 @@ async function open(browser, opts = {}) {
   p.on('pageerror', e => p.errs.push('pageerror ' + e.message))
   p.on('console', m => { if (m.type() === 'error' && !/ERR_INTERNET_DISCONNECTED/.test(m.text())) p.errs.push('console ' + m.text()) })
   p.on('requestfailed', r => { if (!/fonts\.(googleapis|gstatic)|googletagmanager/.test(r.url())) p.errs.push('reqfail ' + r.url()) })
-  await p.goto(URL0); await p.waitForFunction(() => window.__ufoReady, null, { timeout: 40000 })
+  await p.goto(URL0 + q); await p.waitForFunction(() => window.__ufoReady, null, { timeout: 40000 })
   // 検証用: 空中で速さ v のまま UFO へ当たりに行く（ビルで振った勢いの代わり）。毎歩速さを保つ
   await p.evaluate(() => { window.__ramAt = (u, v, from = 'front') => {
     const fx = Math.sin(ufo.cam.hd), fz = Math.cos(ufo.cam.hd), me = ufo.me
@@ -383,6 +383,35 @@ await t('英語に切り替えられる', async () => {
   await p.evaluate(() => { ufo.toTitle(); ufo.setLang('en') })
   const s = await p.textContent('#btnStart'); await p.evaluate(() => ufo.setLang('ja')); expect(s === 'Deploy', s); return s
 })
+await t('韓国語: 一覧で ja/en/ko を選べる・外を押すと閉じる・鍵の抜けとかな残りなし・通し', async () => {
+  const JP = /[ぁ-んァ-ヶ一-龠「」]/
+  const cov = await p.evaluate(() => { const T = ufo.T, miss = [], kana = []; const K = /[ぁ-んァ-ヶ一-龠「」]/; const walk = (a, b, path) => { if (typeof a === 'string') { if (typeof b !== 'string') miss.push(path); else if (K.test(b)) kana.push(path) } else if (typeof a === 'function') { if (typeof b !== 'function') miss.push(path); else if (K.test(String(b(1, 2, 3)))) kana.push(path) } else if (a && typeof a === 'object') { if (!b) miss.push(path); else for (const k in a) walk(a[k], b[k], path + '.' + k) } }; for (const k in T.ja) walk(T.ja[k], T.ko[k], k); return { miss, kana } })
+  expect(!cov.miss.length && !cov.kana.length, JSON.stringify(cov))
+  await p.evaluate(() => ufo.toTitle())
+  const pick = async l => { await p.evaluate(() => document.getElementById('btnLang').click()); const open = await p.evaluate(() => !document.getElementById('langMenu').hidden); await p.evaluate(l => document.querySelector(`#langMenu [data-l="${l}"]`).click(), l); return open + ':' + await p.evaluate(() => document.documentElement.lang + ':' + document.getElementById('btnLang').textContent) }
+  const seq = [await pick('en'), await pick('ko'), await pick('ja'), await pick('ko')]
+  expect(seq.join() === 'true:en:EN,true:ko:한국,true:ja:JA,true:ko:한국', seq.join())
+  await p.evaluate(() => document.getElementById('btnLang').click()); await p.mouse.click(5, 300); expect(await p.evaluate(() => document.getElementById('langMenu').hidden), 'outside click closes')
+  const ui = await p.evaluate(() => document.body.innerText + [...document.querySelectorAll('[aria-label]')].map(e => e.getAttribute('aria-label')).join(' '))
+  expect(!JP.test(ui) && /[가-힣]/.test(ui), ui.slice(0, 200))
+  await p.click('#btnHow'); const how = await p.evaluate(() => document.getElementById('howList').innerText + document.querySelector('.credit').innerText); await p.click('[data-close]'); expect(!JP.test(how), how.slice(0, 120))
+  await p.evaluate(() => { document.getElementById('btnLang').click(); document.querySelector('#langMenu [data-l="ja"]').click() })
+  const q = await open(browser, { hasTouch: true, isMobile: true }, '?lang=ko')
+  await q.tap('#btnStart'); await q.waitForFunction(() => ufo.R.phase === 'wave', null, { timeout: 15000 }); await q.waitForTimeout(2500)
+  const hud = await q.evaluate(() => document.body.innerText); expect(!JP.test(hud), JSON.stringify(hud.match(/.{0,12}[ぁ-んァ-ヶ一-龠「」]+.{0,8}/g)))
+  await q.evaluate(() => { ufo.dbg.pause(true); ufo.dbg.stepUntil('ufo.R.over', 60 * 120); ufo.dbg.render(120) }); await q.waitForTimeout(500)
+  const end = await q.evaluate(() => document.body.innerText + (document.getElementById('tmSupport') || {}).textContent + (document.getElementById('tmHome') || {}).textContent)
+  expect(!JP.test(end) && /[가-힣]/.test(end), end.slice(0, 300))
+  await q.screenshot({ path: `${ROOT}/shots/ko-result.png` }); await q.context().close()
+  return end.replace(/\s+/g, ' ').slice(0, 80)
+})
+await t('韓国語: ?lang=ko と韓国語の端末で韓国語で開く', async () => {
+  const c = await browser.newContext({ locale: 'ko-KR', viewport: { width: 390, height: 844 } }); await muteContext(c); const a = await c.newPage(); await a.goto(URL0); await a.waitForFunction(() => window.__ufoReady, null, { timeout: 40000 })
+  const k1 = await a.evaluate(() => [document.documentElement.lang, document.getElementById('btnLang').textContent, document.getElementById('btnStart').textContent]); await c.close()
+  const c2 = await browser.newContext({ locale: 'ja-JP', viewport: { width: 390, height: 844 } }); await muteContext(c2); const b = await c2.newPage(); await b.goto(URL0 + '?lang=ko'); await b.waitForFunction(() => window.__ufoReady, null, { timeout: 40000 })
+  const k2 = await b.evaluate(() => document.documentElement.lang); await c2.close()
+  expect(k1[0] === 'ko' && /[가-힣]/.test(k1[2]) && k2 === 'ko', JSON.stringify({ k1, k2 })); return { k1, k2 }
+})
 await t('Chromium: 実際には無音（音を鳴らした後）', async () => { const r = await p.evaluate(() => window.__muteOk()); expect(r, r) })
 await t('Chromium: エラーなし（通しの後）', async () => { expect(p.errs.length === 0, p.errs.join('|')) })
 await p.close()
@@ -410,6 +439,17 @@ for (const [w, h, name] of [[360, 640, 'small'], [390, 844, 'phone'], [430, 932,
   views.result = await fit(q); await q.screenshot({ path: `${ROOT}/shots/fit-${name}-result.png` })
   for (const [v, r] of Object.entries(views)) await t(`一画面に収まる ${name} ${w}x${h} ${v}`, async () => { expect(!r.over.length, r) })
   await t(`${name}: はみ出し・エラーなし`, async () => { const o = await overflow(q); expect(o.sw <= o.W && !o.bad.length && !q.errs.length, JSON.stringify(o) + q.errs.join('|')) })
+  await q.close()
+}
+{
+  const q = await open(browser, { viewport: { width: 360, height: 640 }, isMobile: true, hasTouch: true }, '?lang=ko'); const views = {}
+  await q.waitForTimeout(600); views.title = await fit(q); await q.screenshot({ path: `${ROOT}/shots/ko-small-title.png` })
+  await q.tap('#btnStart'); await q.waitForFunction(() => ufo.R.phase === 'wave', null, { timeout: 15000 }); await q.waitForTimeout(2500)
+  views.play = await fit(q); await q.screenshot({ path: `${ROOT}/shots/ko-small-play.png` })
+  await q.evaluate(() => { ufo.dbg.pause(true); ufo.dbg.stepUntil('ufo.R.over', 60 * 120); ufo.dbg.render(120) }); await q.waitForTimeout(500)
+  views.result = await fit(q); await q.screenshot({ path: `${ROOT}/shots/ko-small-result.png` })
+  for (const [v, r] of Object.entries(views)) await t(`韓国語 360x640: 収まる ${v}`, async () => { expect(!r.over.length, r) })
+  await t('韓国語 360x640: はみ出し・エラーなし', async () => { const o = await overflow(q); expect(o.sw <= o.W && !o.bad.length && !q.errs.length, JSON.stringify(o) + q.errs.join('|')) })
   await q.close()
 }
 await browser.close()
@@ -493,6 +533,14 @@ await (async (ap, other, ready, tapXY) => {
   // 移る時に読み込み途中の音が中断されるのは数えない
   await t('WebKit: 離れる・戻るでエラーなし', async () => { const e = ap.errs.slice(e0).filter(s => !/^reqfail |__away__|status of 404/.test(s)); expect(!e.length, e.join('|')) })
 })(wp, 'privacy.html', () => window.__ufoReady, p => ({ x: Math.round(p.viewportSize().width / 2), y: 6 }))
+{
+  const q = await open(wb, { isMobile: true, hasTouch: true, deviceScaleFactor: 2, viewport: { width: 390, height: 844 } }, '?lang=ko')
+  await q.waitForTimeout(500); await q.screenshot({ path: `${ROOT}/shots/ko-webkit-title.png` })
+  await q.tap('#btnStart'); await q.waitForFunction(() => ufo.R.phase === 'wave', null, { timeout: 20000 }); await q.waitForTimeout(2000)
+  await q.evaluate(() => { ufo.dbg.pause(true); ufo.dbg.stepUntil('ufo.R.over', 60 * 120); ufo.dbg.render(120) }); await q.waitForTimeout(500)
+  await q.screenshot({ path: `${ROOT}/shots/ko-webkit-result.png` })
+  await t('WebKit 韓国語: 結果が収まり、エラーなし', async () => { const f = await fit(q), o = await overflow(q); expect(!f.over.length && o.sw <= o.W && !q.errs.filter(e => !/ResizeObserver/.test(e)).length, JSON.stringify({ f, o, e: q.errs })) })
+}
 await wb.close()
 server.kill()
 if (!process.env.LIVE) console.log(results.join('\n'))
