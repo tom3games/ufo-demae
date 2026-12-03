@@ -8,7 +8,7 @@
 //   敵の攻撃: 焼却光線（地面の輪で予告）・なぎ払いレーザー（地面の線で予告）・追いかけドローン・追尾弾（光って照準が出てから撃つ）
 //   負け: 装備の電池（HP）が0になると、いちばん近い UFO に回収される。母艦の主砲が溜まりきると街ごと焼かれる
 
-import { floorAt, blocked } from './runner.js?v=1'
+import { floorAt, blocked } from './runner.js?v=13'
 
 export const BASE = { x: 30, y: 0, z: 842, r: 7 }   // 開始の空き地（街の真ん中の広場の西）
 export const SHOP = BASE                             // town.js・street.js の中心（名前だけ残す）

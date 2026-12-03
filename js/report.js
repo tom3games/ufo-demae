@@ -91,7 +91,7 @@ export function drawReport(cv, d) {
 }
 function wrap(x, s, X, Y, w, lh) {
   let line = '', y = Y
-  const parts = /[^\x00-\x7f]/.test(s) ? [...s] : s.split(/(?<= )/)
+  const parts = /[^\x00-\x7f]/.test(s) ? [...s] : s.replace(/ /g, ' \u0000').replace(/\u0000$/, '').split('\u0000')
   for (const c of parts) { if (x.measureText(line + c).width > w && line) { x.fillText(line, X, y); line = c.trimStart(); y += lh } else line += c }
   if (line) x.fillText(line, X, y)
 }

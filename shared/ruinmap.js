@@ -1,6 +1,6 @@
 // 廃都の当たり判定（画面と bot で同じ）。墜ちた UFO 3機と、広場の鉄塔（ワイヤーを掛ける所）。three.js に依存しない
 // v4（2026-11-09 本人「もっとワイヤーの移動を楽しみたい。地形を活かしたり」）: 開けた所にも掛け点を増やす
-import { ARENA } from './ufo.js?v=1'
+import { ARENA } from './ufo.js?v=13'
 
 function rng(seed) { let a = seed >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }
 function addBox(world, c) { world.colliders.push(c); world.colGrid.add(c, c.cx - c.hw - 1, c.cz - c.hl - 1, c.cx + c.hw + 1, c.cz + c.hl + 1) }

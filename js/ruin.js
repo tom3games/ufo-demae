@@ -2,8 +2,8 @@
 // 空・霧・光・街の色を落とす・瓦礫・焼けたビルの崩れ・傾いた看板・墜ちた UFO・遠くの探照光・灰と火の粉・煙の柱
 // 描画回数を増やさないよう、形は全部まとめて1つにし、粒は Points 1つずつにする
 import * as THREE from 'three'
-import { Builder } from './geo.js?v=1'
-import { ARENA } from '../shared/ufo.js?v=1'
+import { Builder } from './geo.js?v=13'
+import { ARENA } from '../shared/ufo.js?v=13'
 
 const _c = new THREE.Color(), _q = new THREE.Quaternion(), _e = new THREE.Euler(), _v = new THREE.Vector3()
 function rng(seed) { let a = seed >>> 0 || 1; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296 } }

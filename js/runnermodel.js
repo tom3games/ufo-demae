@@ -2,7 +2,7 @@
 // 車の見た目（CarModel）と同じ口（group / update / updateParts / applyDents / resetParts / dispose）にして main.js から同じように扱う。
 // 原点は足元。+z が前
 import * as THREE from 'three'
-import { makePack } from './pack.js?v=1'
+import { makePack } from './pack.js?v=13'
 
 const SKIN = 0xd9a47e
 const HOOD = 0xeeeae0   // 白い調理着（出前のバイト）

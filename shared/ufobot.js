@@ -5,8 +5,8 @@
 //   evader:  ワイヤーで逃げ回るだけ（突撃しない）。v4 の確認用（逃げるだけでは勝てないこと）
 //   runner:  ワイヤーを使わず地面を走るだけ（遅い人。追跡機に捕まるはず）
 //   idle:    何もしない（いちばん悪い結果になるはず）
-import { findAnchor, blocked, RUN } from './runner.js?v=1'
-import { lockTarget } from './ufo.js?v=1'
+import { findAnchor, blocked, RUN } from './runner.js?v=13'
+import { lockTarget } from './ufo.js?v=13'
 
 export function createUfoBot(kind, seed = 1) { let q = (seed * 9301 + 49297) % 233280; return { kind, rnd: () => ((q = (q * 9301 + 49297) % 233280) / 233280), lag: [], wT: 0, prevW: false, seen: new Set(), skip: new Set(), stuck: 0, lx: 0, lz: 0, jT: 0 } }
 
